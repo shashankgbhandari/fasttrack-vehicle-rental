@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastTrack | Premium Bike Rentals</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        :root { --brand-color: #f1c40f; --brand-dark: #2c3e50; }
+        
+        /* DYNAMIC ANIMATED BACKGROUND */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(-45deg, #f8f9fa, #e0eafc, #cfdef3, #f5f7fa);
+            background-size: 400% 400%;
+            animation: smoothBg 15s ease infinite;
+            min-height: 100vh;
+        }
+        @keyframes smoothBg { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        /* HERO & NAVBAR */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1449426468159-d96dbf08f19f?w=1200&q=80') center/cover;
+            height: 60vh; display: flex; align-items: center; color: white; text-align: center; margin-bottom: -50px;
+        }
+        .navbar { background-color: transparent !important; position: absolute; width: 100%; z-index: 10; padding: 20px 0; }
+        .navbar-brand { font-weight: 800; font-size: 24px; color: var(--brand-color) !important; letter-spacing: 1px; }
+
+        /* GLASSMORPHISM 3D CARDS */
+        .fleet-card { 
+            background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 16px; 
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); overflow: hidden; 
+        }
+        .fleet-card:hover { transform: translateY(-12px) scale(1.02); box-shadow: 0 25px 40px rgba(0,0,0,0.12) !important; border: 1px solid var(--brand-color); }
+        .vehicle-img { height: 220px; object-fit: cover; transition: transform 0.5s ease; }
+        .fleet-card:hover .vehicle-img { transform: scale(1.05); }
+
+        /* BUTTONS & SECTIONS */
+        .btn-brand { background-color: var(--brand-color); color: #000; font-weight: bold; border: none; padding: 12px; border-radius: 8px; transition: all 0.3s ease; }
+        .btn-brand:hover { background-color: #000; color: var(--brand-color); transform: scale(1.05); }
+        
+        .trust-section { 
+            background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); padding: 40px 0; 
+            border: 1px solid rgba(255, 255, 255, 0.6); margin-bottom: 40px; position: relative; z-index: 5; border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); 
+        }
+        #my-rides-container { display: none; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div>
+                <span class="navbar-brand mb-0">🏍️ FastTrack</span>
+                <button class="btn btn-sm btn-outline-light ms-3 rounded-pill px-3" onclick="supportModal.show()">🎧 Help & Support</button>
+            </div>
+            <div id="auth-section"></div>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <div class="container">
+            <h1 class="display-3 fw-bold mb-3">Largest Bike Rentals in Bengaluru</h1>
+            <p class="lead fs-4 mb-5">Rent premium bikes by the hour, day, or month. Zero deposit.</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="trust-section text-center row mx-0">
+            <div class="col-md-4"><h4 class="text-success fw-bold">🛡️ Verified Bikes</h4><p class="text-muted mb-0">Sanitized daily</p></div>
+            <div class="col-md-4 border-start border-end"><h4 class="text-primary fw-bold">💸 No Hidden Charges</h4><p class="text-muted mb-0">Taxes included</p></div>
+            <div class="col-md-4"><h4 class="text-warning fw-bold">⚡ Instant Booking</h4><p class="text-muted mb-0">Pick up in 5 mins</p></div>
+        </div>
+
+        <div id="my-rides-container">
+            <h2 class="mb-4 fw-bold" style="color: var(--brand-dark);">Your Rides</h2>
+            <div class="row mb-5" id="my-bookings-list"></div>
+        </div>
+
+        <h2 class="mb-4 fw-bold" style="color: var(--brand-dark);">Choose Your Machine</h2>
+        <div class="row" id="vehicle-list">Loading fleet...</div>
+    </div>
+
+    <div class="modal fade" id="authModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content shadow-lg border-0" style="border-radius: 15px; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);">
+                <div class="modal-header border-0 pb-0"><h4 class="modal-title fw-bold">Welcome</h4><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body p-4">
+                    <ul class="nav nav-pills nav-justified mb-4">
+                        <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#login-tab">Log In</a></li>
+                        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#signup-tab">Sign Up</a></li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="login-tab">
+                            <input type="email" id="login-email" class="form-control mb-3 p-3" placeholder="Email Address">
+                            <input type="password" id="login-password" class="form-control mb-3 p-3" placeholder="Password">
+                            <button class="btn btn-brand w-100 fs-5" onclick="processLogin()">Log In to Book</button>
+                        </div>
+                        <div class="tab-pane fade" id="signup-tab">
+                            <input type="text" id="signup-name" class="form-control mb-3 p-3" placeholder="Full Name">
+                            <input type="email" id="signup-email" class="form-control mb-3 p-3" placeholder="Email Address">
+                            <input type="password" id="signup-password" class="form-control mb-3 p-3" placeholder="Create Password">
+                            <button class="btn btn-brand w-100 fs-5" onclick="processSignup()">Create Account</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="bookingModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 15px; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);">
+                <div class="modal-header border-0 pb-0"><h4 class="modal-title fw-bold" id="modal-title">Book Vehicle</h4><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body p-4">
+                    <p class="text-muted mb-3" id="modal-rate-display"></p>
+                    <h6 class="fw-bold mb-3 border-bottom pb-2">Trip Dates</h6>
+                    <div class="row g-2 mb-4">
+                        <div class="col-6"><label class="small text-muted">Pickup</label><input type="date" id="start-date" class="form-control" onchange="calculateLiveCost()"></div>
+                        <div class="col-6"><label class="small text-muted">Return</label><input type="date" id="end-date" class="form-control" onchange="calculateLiveCost()"></div>
+                    </div>
+                    <h6 class="fw-bold mb-3 border-bottom pb-2">Driver Verification (KYC)</h6>
+                    <div class="row g-2 mb-4">
+                        <div class="col-4"><input type="number" id="kyc-age" class="form-control" placeholder="Age (21+)"></div>
+                        <div class="col-8"><input type="text" id="kyc-dl" class="form-control" placeholder="DL Number"></div>
+                        <div class="col-12 mt-2"><input type="text" id="kyc-aadhar" class="form-control" placeholder="Aadhar Number (12 Digits)"></div>
+                    </div>
+                    <div class="p-3 rounded text-center" style="background-color: #f8f9fa; border: 2px dashed #ccc;">
+                        <p class="mb-1 text-muted">Estimated Total</p><h2 id="live-cost" class="text-success fw-bold mb-0">₹0</h2>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <input type="hidden" id="hidden-vehicle-id"><input type="hidden" id="hidden-daily-rate">
+                    <button type="button" class="btn btn-brand w-100 fs-5" onclick="confirmBooking()">Confirm & Pay</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="supportModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content shadow-lg border-0" style="border-radius: 15px; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);">
+                <div class="modal-header border-0 pb-0"><h4 class="modal-title fw-bold">Contact Support</h4><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body p-4">
+                    <p class="text-muted mb-4">Have a complaint, query, or breakdown? Let us know and our team will get back to you immediately.</p>
+                    <input type="text" id="support-name" class="form-control mb-3 p-3" placeholder="Your Name">
+                    <input type="email" id="support-email" class="form-control mb-3 p-3" placeholder="Email Address">
+                    <select id="support-type" class="form-select mb-3 p-3">
+                        <option value="General Query">General Query</option>
+                        <option value="Vehicle Breakdown">Vehicle Breakdown</option>
+                        <option value="Billing Issue">Billing / Refund Issue</option>
+                        <option value="Complaint">Complaint</option>
+                    </select>
+                    <textarea id="support-message" class="form-control mb-4 p-3" rows="4" placeholder="Describe your issue..."></textarea>
+                    <button class="btn btn-dark w-100 fs-5 fw-bold py-2" onclick="submitSupportTicket()">Submit Ticket</button>
+                    <div class="mt-4 text-center"><h6 class="fw-bold">Or call our 24/7 Helpline:</h6><h4 class="text-primary fw-bold">📞 1800-555-RIDE</h4></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const userId = localStorage.getItem('user_id');
+        const userName = localStorage.getItem('user_name');
+        let bookingModal, authModal, supportModal;
+
+        document.addEventListener("DOMContentLoaded", function() {
+            bookingModal = new bootstrap.Modal(document.getElementById('bookingModal'));
+            authModal = new bootstrap.Modal(document.getElementById('authModal'));
+            supportModal = new bootstrap.Modal(document.getElementById('supportModal'));
+            
+            const authSection = document.getElementById('auth-section');
+            if (userId) {
+                authSection.innerHTML = `
+                    <span class="text-light me-3 fw-bold">Hi, ${userName}</span>
+                    <button class="btn btn-outline-light btn-sm rounded-pill px-4" onclick="logout()">Logout</button>
+                    ${localStorage.getItem('user_role') === 'Admin' ? '<a href="/admin" class="btn btn-warning btn-sm rounded-pill px-3 ms-2 text-dark fw-bold shadow-sm">Command Center</a>' : ''}
+                `;
+                document.getElementById('my-rides-container').style.display = 'block';
+                loadMyBookings();
+            } else {
+                authSection.innerHTML = `<button class="btn btn-brand btn-sm rounded-pill px-4 shadow" onclick="authModal.show()">Login / Sign Up</button>`;
+            }
+            loadFleet();
+        });
+
+        function loadFleet() {
+            fetch('/api/vehicles').then(res => res.json()).then(data => {
+                const list = document.getElementById('vehicle-list');
+                list.innerHTML = '';
+                data.forEach(v => {
+                    list.innerHTML += `
+                        <div class="col-md-4 mb-4">
+                            <div class="card fleet-card shadow-sm">
+                                <img src="${v.image_url || 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=500&q=80'}" class="card-img-top vehicle-img">
+                                <div class="card-body p-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h5 class="card-title fw-bold mb-0">${v.make} ${v.model}</h5>
+                                        <span class="badge bg-dark rounded-pill px-3 py-2">${v.type}</span>
+                                    </div>
+                                    <h4 class="text-success fw-bold mb-4">₹${v.daily_rate} <span class="fs-6 text-muted fw-normal">/ day</span></h4>
+                                    <button class="btn btn-brand w-100 shadow-sm" onclick="handleBookClick(${v.vehicle_id}, '${v.make} ${v.model}', ${v.daily_rate})">Book Now</button>
+                                </div>
+                            </div>
+                        </div>`;
+                });
+            });
+        }
+
+        function loadMyBookings() {
+            fetch('/api/my-bookings?user_id=' + userId).then(res => res.json()).then(data => {
+                const list = document.getElementById('my-bookings-list');
+                if (data.length > 0) {
+                    list.innerHTML = '';
+                    data.forEach(b => {
+                        list.innerHTML += `
+                            <div class="col-md-4 mb-4">
+                                <div class="card fleet-card shadow-sm border-2 border-success">
+                                    <div class="card-body">
+                                        <h5 class="card-title fw-bold">${b.make} ${b.model}</h5>
+                                        <p class="text-muted small">Booking ID: ${b.booking_id}</p>
+                                        <button class="btn btn-outline-danger w-100 mt-2 rounded-pill fw-bold" onclick="returnVehicle(${b.vehicle_id})">Drop Off Vehicle</button>
+                                        <a href="/receipt/${b.booking_id}" target="_blank" class="btn btn-sm btn-dark w-100 mt-2 rounded-pill shadow-sm">📄 Print Receipt</a>
+                                    </div>
+                                </div>
+                            </div>`;
+                    });
+                } else {
+                    list.innerHTML = '<p class="text-muted">You have no active rides. Pick a machine below!</p>';
+                }
+            });
+        }
+
+        function handleBookClick(vehicleId, vehicleName, dailyRate) {
+            if (!userId) authModal.show();
+            else {
+                document.getElementById('modal-title').innerText = vehicleName;
+                document.getElementById('modal-rate-display').innerText = "Rate: ₹" + dailyRate + " per day";
+                document.getElementById('hidden-vehicle-id').value = vehicleId;
+                document.getElementById('hidden-daily-rate').value = dailyRate;
+                bookingModal.show();
+            }
+        }
+
+        function processLogin() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            fetch('/api/login', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: email, password: password })
+            }).then(res => res.json()).then(data => {
+                if(data.error) alert(data.error);
+                else {
+                    localStorage.setItem('user_id', data.user_id);
+                    localStorage.setItem('user_name', data.name);
+                    localStorage.setItem('user_role', data.role);
+                    location.reload(); 
+                }
+            });
+        }
+
+        function processSignup() {
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            fetch('/api/signup', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: name, email: email, password: password })
+            }).then(res => res.json()).then(data => {
+                if(data.error) alert(data.error);
+                else {
+                    localStorage.setItem('user_id', data.user_id);
+                    localStorage.setItem('user_name', data.name);
+                    localStorage.setItem('user_role', data.role);
+                    location.reload(); 
+                }
+            });
+        }
+
+        function submitSupportTicket() {
+            const name = document.getElementById('support-name').value;
+            const email = document.getElementById('support-email').value;
+            const type = document.getElementById('support-type').value;
+            const msg = document.getElementById('support-message').value;
+
+            if (!name || !email || !msg) { alert("Please fill out all fields!"); return; }
+
+            fetch('/api/support', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: name, email: email, issue_type: type, message: msg })
+            }).then(res => res.json()).then(data => {
+                alert(data.message || data.error);
+                supportModal.hide();
+                document.getElementById('support-message').value = ''; 
+            });
+        }
+
+        function logout() { localStorage.clear(); location.reload(); }
+
+        function calculateLiveCost() {
+            const start = new Date(document.getElementById('start-date').value);
+            const end = new Date(document.getElementById('end-date').value);
+            const rate = parseFloat(document.getElementById('hidden-daily-rate').value);
+            if (start && end && end > start) {
+                const diffTime = Math.abs(end - start);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                document.getElementById('live-cost').innerText = '₹' + (diffDays * rate);
+            } else {
+                document.getElementById('live-cost').innerText = '₹0';
+            }
+        }
+
+        function confirmBooking() {
+            const vId = document.getElementById('hidden-vehicle-id').value;
+            const sDate = document.getElementById('start-date').value;
+            const eDate = document.getElementById('end-date').value;
+            const age = document.getElementById('kyc-age').value;
+            const dl = document.getElementById('kyc-dl').value;
+            const aadhar = document.getElementById('kyc-aadhar').value;
+
+            if (!sDate || !eDate || !age || !dl || !aadhar) { alert("Please fill in all dates and KYC identity details!"); return; }
+
+            fetch('/api/book', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ vehicle_id: vId, user_id: userId, start_date: sDate, end_date: eDate, age: age, dl: dl, aadhar: aadhar })
+            }).then(res => res.json()).then(data => { alert(data.message || data.error); location.reload(); });
+        }
+
+        function returnVehicle(vehicleId, bookingId) {
+    // 1. Return the vehicle
+    fetch('/api/return', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ vehicle_id: vehicleId })
+    }).then(() => {
+        // 2. Prompt for Happiness Index
+        const rating = prompt("Rate your experience (1-5 stars):");
+        if (rating) {
+            fetch('/api/feedback', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ booking_id: bookingId, rating: rating })
+            }).then(() => {
+                alert("Thanks for your rating!");
+                location.reload();
+            });
+        } else {
+            location.reload();
+        }
+    });
+}
+    </script>
+</body>
+</html>

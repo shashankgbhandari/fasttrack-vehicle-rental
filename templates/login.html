@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - Vehicle Rental</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .login-box { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); text-align: center; width: 300px; }
+        input { width: 90%; padding: 10px; margin: 15px 0; border-radius: 4px; border: 1px solid #ccc; }
+        .btn { background: #007bff; color: white; border: none; padding: 10px; width: 100%; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        .btn:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+
+    <div class="login-box">
+        <h2>Welcome Back</h2>
+        <p>Please enter your email to enter.</p>
+        
+        <input type="email" id="email" placeholder="e.g., shahid@test.com" required>
+        <button class="btn" onclick="loginUser()">Log In</button>
+    </div>
+
+    <script>
+        function loginUser() {
+            const emailInput = document.getElementById('email').value;
+
+            fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: emailInput })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                } else {
+                    // Success! Create the "Digital Name Tag" in the browser's memory
+                    // Success! Create the "Digital Name Tag" 
+                    localStorage.setItem('user_id', data.user_id);
+                    localStorage.setItem('user_name', data.name);
+                    localStorage.setItem('user_role', data.role); // <-- WE ADDED THIS LINE!
+                    
+                    // Redirect them to the main menu
+                    window.location.href = '/';
+                }
+            });
+        }
+    </script>
+
+</body>
+</html>
