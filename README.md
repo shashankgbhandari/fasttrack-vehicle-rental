@@ -48,7 +48,7 @@ vehicle_rental_backend/
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/shashankgbhandari/fasttrack-vehicle-rental.git](https://github.com/shashankgbhandari/fasttrack-vehicle-rental.git)
+ git clone https://github.com/shashankgbhandari/fasttrack-vehicle-rental.git
    cd fasttrack-vehicle-rental
    ```
 
